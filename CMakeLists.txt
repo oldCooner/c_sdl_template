@@ -23,6 +23,10 @@ set(SOURCE_FILES
     game/Game.c
     )
 
+### Eliminar este comentario para una carpeta de assets
+#add_custom_target(copy_assets ALL
+#    COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_LIST_DIR}/assets ${CMAKE_CURRENT_BINARY_DIR}/assets
+#    )
 
 add_executable( ${OUTPUT_NAME} ${SOURCE_FILES} )
 target_compile_options( ${OUTPUT_NAME} PRIVATE -Wall -Werror ) # warning failures for me only
