@@ -4,13 +4,24 @@ SDL_Renderer *pGameRenderer = NULL;
 SDL_Window *pGameWindow = NULL;
 int iWindowWidth, iWindowHeight;
 
+uint8_t bGameRunning;
+
 int Game_Init()
 {
     if( SDL_CreateWindowAndRenderer( "c_sdl_template", 0, 0, SDL_WINDOW_FULLSCREEN, &pGameWindow, &pGameRenderer ) )
     {
         if( TTF_Init() )
         {
-            SDL_SetRenderDrawColor( pGameRenderer, 0, 0, 0, 255 );
+            if( ENABLE_V_SYNC )
+            {
+                if( ! SDL_SetRenderVSync( pGameRenderer, 1 ) )
+                {
+                    fprintf(stderr, "Failed to Initialize VSync! SDL ERROR: %s\n", SDL_GetError());
+                    return 0;
+                }
+            }
+
+            bGameRunning = 1;
 
             SDL_SyncWindow( pGameWindow );
             SDL_GetWindowSize( pGameWindow, &iWindowWidth, &iWindowHeight );
@@ -46,47 +57,58 @@ void Game_Close()
 void Game_Run()
 {
     SDL_Event sdlEvents;
-    int bGameRunning;
 
-    SDL_SetRenderDrawColor( pGameRenderer, 0, 0, 0, 225 );
-    SDL_RenderClear( pGameRenderer );
-    Game_Render();
-    SDL_RenderPresent( pGameRenderer );
-
-    bGameRunning = 1;
     while(bGameRunning)
-    {
-        SDL_PollEvent(&sdlEvents);
-        if( sdlEvents.type == SDL_EVENT_QUIT )
-        {
-            bGameRunning = 0;
-            break;
-        } else
-        {
-            Game_EventHandling();
-        }
+    { // Main Game Loop
+        uint64_t iEndLoopAtXTicks = SDL_GetTicks() + MILLISECONDS_PER_FRAME; //current time plus MILLISECONDS_PER_FRAME
+
+        Game_Render();
+        Game_EventHandling( &sdlEvents );
+        Game_Tick();
 
         if(!bGameRunning)
             break;
 
-        // Main Game Loop
-        SDL_SetRenderDrawColor( pGameRenderer, 0, 0, 0, 255 );
-        SDL_RenderClear(pGameRenderer);
-        Game_Render();
-        SDL_RenderPresent(pGameRenderer);
+        if( ( SDL_GetTicks() < iEndLoopAtXTicks ) && ( ENABLE_V_SYNC != 0 ) )
+        { // sleep until this frame is over
+          // DIY FRAME LIMITING
+          SDL_Delay( iEndLoopAtXTicks - SDL_GetTicks() );
+        }
     }
 }
 
 void Game_Render()
 {
+    SDL_SetRenderDrawColor( pGameRenderer, 0, 0, 0, 255 );
+    SDL_RenderClear(pGameRenderer);
+
     /*
         INSERT RENDERING HERE
     */
+
+
+    SDL_RenderPresent(pGameRenderer);
 }
 
-void Game_EventHandling()
+void Game_EventHandling( SDL_Event *pSDLEvent )
 {
+    while( SDL_PollEvent( pSDLEvent ) )
+    {
+        if( pSDLEvent->type == SDL_EVENT_QUIT )
+        {
+            bGameRunning = 0;
+            break;
+        }
+    }
+
     /*
         HANDLE SDL EVENTS HERE
+    */
+}
+
+void Game_Tick()
+{
+    /*
+        HANDLE ANYTHING DURING ONE TICK HERE
     */
 }

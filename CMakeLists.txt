@@ -16,6 +16,7 @@ add_subdirectory(libs/SDL3_image EXCLUDE_FROM_ALL)
 add_subdirectory(libs/SDL3_ttf EXCLUDE_FROM_ALL)
 
 include_directories("game"
+                    "game/data"
                     )
 
 set(SOURCE_FILES
