@@ -69,7 +69,7 @@ void Game_Run()
         if(!bGameRunning)
             break;
 
-        if( ( SDL_GetTicks() < iEndLoopAtXTicks ) && ( ENABLE_V_SYNC != 0 ) )
+        if( ( SDL_GetTicks() < iEndLoopAtXTicks ) && ( ENABLE_V_SYNC == 0 ) )
         { // sleep until this frame is over
           // DIY FRAME LIMITING
           SDL_Delay( iEndLoopAtXTicks - SDL_GetTicks() );
